@@ -264,3 +264,36 @@ Software Development, and Database Management.
 This project was developed as an educational and professional
 portfolio project to demonstrate full-stack development skills
 and practical software engineering concepts.
+
+
+## Project Screenshots
+
+### 1. Homepage
+![Homepage](screenshots/homepage.webp.png)
+
+### 2. Product Listing
+![Products](screenshots/products.webp.png)
+
+### 3. Login Page
+![Login](screenshots/login.webp.png)
+
+### 4. Shopping Cart
+![Cart](screenshots/cart.webp.png)
+
+### 5. Order Confirmation
+![Order Success](screenshots/order-success.webp.png)
+
+### 6. Order Tracking
+![Order Tracking](screenshots/order-tracking.webp.png)
+
+### 7. Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.webp.png)
+
+### 8. Manage Products
+![Manage Products](screenshots/manage-product.webp.png)
+
+### 9. Manage Orders
+![Manage Orders](screenshots/manage-orders.webp.png)
+
+### 10. Manage Customers
+![Manage Customers](screenshots/manage-customers.webp.png)
