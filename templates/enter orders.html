@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Orders | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h1 class="logo">ShopSphere</h1>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="{{ url_for('home') }}#products">
+                Products
+            </a>
+
+            <a href="{{ url_for('view_cart') }}">
+                🛒 Cart
+            </a>
+
+            <a href="{{ url_for('my_orders') }}">
+                My Orders
+            </a>
+
+            <span class="welcome-user">
+                Hi, {{ session.get('user_name') }}
+            </span>
+
+
+            <!-- Secure Logout Form -->
+
+            <form action="{{ url_for('logout') }}"
+                  method="POST"
+                  class="logout-form">
+
+
+                <!-- CSRF Security Token -->
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+
+                <button type="submit" class="logout-btn">
+
+                    Logout
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Order History -->
+
+    <section class="orders-section">
+
+        <h1>My Orders</h1>
+
+        <p class="orders-subtitle">
+
+            View and track your previous orders.
+
+        </p>
+
+
+        {% for order in orders %}
+
+        <div class="order-card">
+
+            <!-- Order Header -->
+
+            <div class="order-header">
+
+                <div>
+
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <p>
+
+                        Placed on:
+
+                        {% if order.order_date %}
+
+                            {{ order.order_date.strftime(
+                                '%d %B %Y, %I:%M %p'
+                            ) }}
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+                <span class="status-badge status-{{ order.status|lower }}">
+
+                    {{ order.status }}
+
+                </span>
+
+            </div>
+
+
+            <!-- Order Tracking -->
+
+            {% if order.status != 'Cancelled' %}
+
+                {% set stages = [
+                    'Pending',
+                    'Confirmed',
+                    'Shipped',
+                    'Delivered'
+                ] %}
+
+                {% set current_stage = stages.index(order.status)
+                    if order.status in stages else -1 %}
+
+                <div class="order-tracking">
+
+                    {% for stage in stages %}
+
+                        <div class="tracking-step
+                            {% if loop.index0 <= current_stage %}
+                                completed
+                            {% endif %}">
+
+                            <div class="tracking-circle">
+
+                                {% if loop.index0 <= current_stage %}
+
+                                    ✓
+
+                                {% else %}
+
+                                    {{ loop.index }}
+
+                                {% endif %}
+
+                            </div>
+
+                            <span>{{ stage }}</span>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="error-message">
+
+                    This order has been cancelled.
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- Purchased Products -->
+
+            <div class="order-products">
+
+                <h3>Purchased Products</h3>
+
+                {% for item in order['items'] %}
+
+                    <div class="order-product">
+
+                        {% if item.image %}
+
+                            <img src="{{ url_for(
+                                'static',
+                                filename='nimages/' + item.image
+                            ) }}"
+                            alt="{{ item.name or 'Product' }}">
+
+                        {% endif %}
+
+                        <div class="order-product-details">
+
+                            <h4>
+
+                                {{ item.name or 'Unavailable Product' }}
+
+                            </h4>
+
+                            <p>
+
+                                Quantity: {{ item.quantity }}
+
+                            </p>
+
+                            <p>
+
+                                Unit Price:
+                                ₹{{ "%.2f"|format(item.price) }}
+
+                            </p>
+
+                            <strong>
+
+                                Subtotal:
+                                ₹{{ "%.2f"|format(item.subtotal) }}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                {% else %}
+
+                    <p>No product details available.</p>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Delivery Details -->
+
+            <div class="order-delivery">
+
+                <h3>Delivery Address</h3>
+
+                <p>
+
+                    <strong>
+
+                        {{ order.customer_name or '' }}
+
+                    </strong>
+
+                </p>
+
+                <p>{{ order.shipping_address }}</p>
+
+                <p>
+
+                    {{ order.city or '' }},
+                    {{ order.state or '' }}
+
+                </p>
+
+                <p>
+
+                    PIN Code: {{ order.pincode or '' }}
+
+                </p>
+
+                <p>
+
+                    Mobile Number: {{ order.phone or '' }}
+
+                </p>
+
+            </div>
+
+
+            <!-- Order Footer -->
+
+            <div class="order-footer">
+
+                <div>
+
+                    <p>Payment Method</p>
+
+                    <strong>
+
+                        {{ order.payment_method }}
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <p>Total Amount</p>
+
+                    <h3>
+
+                        ₹{{ "%.2f"|format(order.total_amount) }}
+
+                    </h3>
+
+                </div>
+
+                <a href="{{ url_for(
+                    'order_success',
+                    order_id=order.id
+                ) }}"
+                class="view-details-btn">
+
+                    View Order Details
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        {% else %}
+
+            <!-- Empty Order History -->
+
+            <div class="empty-orders">
+
+                <div class="empty-orders-icon">
+
+                    📦
+
+                </div>
+
+                <h2>No Orders Yet</h2>
+
+                <p>
+
+                    You haven't placed any orders yet.
+                    Start shopping to discover our products.
+
+                </p>
+
+                <a href="{{ url_for('home') }}#products"
+                   class="shop-btn">
+
+                    Start Shopping
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <h3>ShopSphere</h3>
+
+        <p>Your everyday shopping destination.</p>
+
+        <p>© 2026 ShopSphere. All rights reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

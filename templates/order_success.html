@@ -1,0 +1,283 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Order Successful | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h1 class="logo">ShopSphere</h1>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="{{ url_for('view_cart') }}">
+
+                🛒 Cart
+
+            </a>
+
+            <a href="{{ url_for('my_orders') }}">
+
+                My Orders
+
+            </a>
+
+            <span class="welcome-user">
+
+                Hi, {{ session.get('user_name') }}
+
+            </span>
+
+
+            <!-- Secure Logout Form -->
+
+            <form action="{{ url_for('logout') }}"
+                  method="POST"
+                  class="logout-form">
+
+                <!-- CSRF Security Token -->
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="logout-btn">
+
+                    Logout
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Order Confirmation -->
+
+    <section class="order-success-section">
+
+        <div class="order-success-card">
+
+            <div class="success-icon">
+
+                ✓
+
+            </div>
+
+            <h1>Order Placed Successfully!</h1>
+
+            <p class="success-text">
+
+                Thank you for shopping with ShopSphere.
+
+            </p>
+
+            <p>
+
+                Your order has been received and
+                is awaiting confirmation.
+
+            </p>
+
+
+            <!-- Order Details -->
+
+            <div class="confirmation-details">
+
+                <h2>Order Details</h2>
+
+
+                <!-- Order ID -->
+
+                <div class="summary-row">
+
+                    <span>Order ID</span>
+
+                    <strong>#{{ order.id }}</strong>
+
+                </div>
+
+
+                <!-- Customer Name -->
+
+                <div class="summary-row">
+
+                    <span>Customer Name</span>
+
+                    <strong>
+
+                        {{ order.customer_name }}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- Order Date -->
+
+                <div class="summary-row">
+
+                    <span>Order Date</span>
+
+                    <strong>
+
+                        {{ order.order_date.strftime('%d %B %Y') }}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- Payment Method -->
+
+                <div class="summary-row">
+
+                    <span>Payment Method</span>
+
+                    <strong>
+
+                        {{ order.payment_method }}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- Order Status -->
+
+                <div class="summary-row">
+
+                    <span>Order Status</span>
+
+                    <span class="status-badge status-{{ order.status|lower }}">
+
+                        {{ order.status }}
+
+                    </span>
+
+                </div>
+
+                <hr>
+
+
+                <!-- Total Amount -->
+
+                <div class="summary-row total-row">
+
+                    <strong>Total Amount</strong>
+
+                    <strong>
+
+                        ₹{{ "%.2f"|format(order.total_amount) }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            <!-- Delivery Address -->
+
+            <div class="delivery-address">
+
+                <h2>Delivery Address</h2>
+
+                <p>
+
+                    <strong>
+
+                        {{ order.customer_name }}
+
+                    </strong>
+
+                </p>
+
+                <p>
+
+                    {{ order.shipping_address }}
+
+                </p>
+
+                <p>
+
+                    {{ order.city }}, {{ order.state }}
+
+                </p>
+
+                <p>
+
+                    PIN Code: {{ order.pincode }}
+
+                </p>
+
+                <p>
+
+                    Mobile Number: {{ order.phone }}
+
+                </p>
+
+            </div>
+
+
+            <!-- Action Buttons -->
+
+            <div class="success-actions">
+
+                <a href="{{ url_for('my_orders') }}"
+                   class="view-orders-btn">
+
+                    View My Orders
+
+                </a>
+
+                <a href="{{ url_for('home') }}"
+                   class="continue-btn">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <h3>ShopSphere</h3>
+
+        <p>Your everyday shopping destination.</p>
+
+        <p>© 2026 ShopSphere. All rights reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

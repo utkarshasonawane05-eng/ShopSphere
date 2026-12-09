@@ -1,0 +1,635 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-layout">
+
+        <!-- Admin Sidebar -->
+
+        <aside class="admin-sidebar">
+
+            <h1 class="admin-logo">ShopSphere</h1>
+
+            <p class="admin-label">ADMIN PANEL</p>
+
+            <nav class="admin-nav">
+
+                <a href="{{ url_for('admin_dashboard') }}"
+                   class="active">
+
+                    📊 Dashboard
+
+                </a>
+
+                <a href="{{ url_for('add_product') }}">
+
+                    ➕ Add Product
+
+                </a>
+
+                <a href="{{ url_for('manage_products') }}">
+
+                    📦 Manage Products
+
+                </a>
+
+                <a href="{{ url_for('admin_orders') }}">
+
+                    🛒 Manage Orders
+
+                </a>
+
+                <a href="{{ url_for('admin_customers') }}">
+
+                    👥 Manage Customers
+
+                </a>
+
+                <a href="{{ url_for('admin_analytics') }}">
+
+                    📈 Sales Analytics
+
+                </a>
+
+                <a href="#inventory">
+
+                    📦 Inventory Overview
+
+                </a>
+
+                <a href="#recent-orders">
+
+                    🛍️ Recent Orders
+
+                </a>
+
+                <a href="#analytics">
+
+                    📊 Order Analytics
+
+                </a>
+
+                <a href="{{ url_for('home') }}">
+
+                    🏪 View Store
+
+                </a>
+
+
+                <!-- Secure Logout Form -->
+
+                <form action="{{ url_for('logout') }}"
+                      method="POST">
+
+                    <!-- CSRF Security Token -->
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="admin-logout-btn">
+
+                        Logout
+
+                    </button>
+
+                </form>
+
+            </nav>
+
+        </aside>
+
+
+        <!-- Main Dashboard -->
+
+        <main class="admin-main">
+
+            <!-- Dashboard Header -->
+
+            <header class="admin-header">
+
+                <div>
+
+                    <h1>Admin Dashboard</h1>
+
+                    <p>
+
+                        Manage your ShopSphere business.
+
+                    </p>
+
+                </div>
+
+                <div class="admin-profile">
+
+                    <span>👤</span>
+
+                    <strong>
+
+                        {{ session.get('user_name', 'Admin') }}
+
+                    </strong>
+
+                </div>
+
+            </header>
+
+
+            <!-- Flash Messages -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% for category, message in messages %}
+
+                    <div class="{{ category }}-message">
+
+                        {{ message }}
+
+                    </div>
+
+                {% endfor %}
+
+            {% endwith %}
+
+
+            <!-- Welcome Section -->
+
+            <section class="admin-welcome">
+
+                <h2>
+
+                    Welcome back,
+                    {{ session.get('user_name', 'Admin') }}!
+
+                </h2>
+
+                <p>
+
+                    Here is an overview of your store's
+                    performance.
+
+                </p>
+
+            </section>
+
+
+            <!-- Dashboard Statistics -->
+
+            <section class="admin-stats">
+
+                <!-- Revenue Card -->
+
+                <div class="stat-card revenue-card">
+
+                    <div class="stat-icon">💰</div>
+
+                    <p>Delivered Order Value</p>
+
+                    <h2>
+
+                        ₹{{ "%.2f"|format(total_revenue) }}
+
+                    </h2>
+
+                    <small>Delivered orders only</small>
+
+                </div>
+
+
+                <!-- Total Products Card -->
+
+                <div class="stat-card products-card">
+
+                    <div class="stat-icon">📦</div>
+
+                    <p>Total Products</p>
+
+                    <h2>{{ total_products }}</h2>
+
+                    <small>Products in your store</small>
+
+                </div>
+
+
+                <!-- Total Orders Card -->
+
+                <div class="stat-card orders-card">
+
+                    <div class="stat-icon">🛒</div>
+
+                    <p>Total Orders</p>
+
+                    <h2>{{ total_orders }}</h2>
+
+                    <small>All customer orders</small>
+
+                </div>
+
+
+                <!-- Total Customers Card -->
+
+                <div class="stat-card customers-card">
+
+                    <div class="stat-icon">👥</div>
+
+                    <p>Total Customers</p>
+
+                    <h2>{{ total_customers }}</h2>
+
+                    <small>Registered customers</small>
+
+                </div>
+
+
+                <!-- Pending Orders Card -->
+
+                <div class="stat-card pending-card">
+
+                    <div class="stat-icon">⏳</div>
+
+                    <p>Pending Orders</p>
+
+                    <h2>{{ pending_orders }}</h2>
+
+                    <small>Awaiting confirmation</small>
+
+                </div>
+
+
+                <!-- Total Stock Card -->
+
+                <div class="stat-card stock-card">
+
+                    <div class="stat-icon">🏬</div>
+
+                    <p>Total Available Stock</p>
+
+                    <h2>{{ total_stock }}</h2>
+
+                    <small>Available inventory units</small>
+
+                </div>
+
+            </section>
+
+
+            <!-- Order Analytics -->
+
+            <section class="admin-panel" id="analytics">
+
+                <div class="panel-header">
+
+                    <h2>Order Status Analytics</h2>
+
+                </div>
+
+                <div class="analytics-container">
+
+                    {% for item in order_statistics %}
+
+                        <div class="analytics-item">
+
+                            <div class="analytics-label">
+
+                                <strong>
+
+                                    {{ item.status }}
+
+                                </strong>
+
+                                <span>
+
+                                    {{ item.total }} Orders
+
+                                </span>
+
+                            </div>
+
+                            <progress
+                                class="analytics-progress"
+                                value="{{ item.total }}"
+                                max="{{ total_orders or 1 }}"
+                                aria-label="{{ item.status }} orders">
+
+                            </progress>
+
+                        </div>
+
+                    {% else %}
+
+                        <p>No order statistics available.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+
+            <!-- Recent Orders -->
+
+            <section class="admin-panel" id="recent-orders">
+
+                <div class="panel-header">
+
+                    <h2>Recent Orders</h2>
+
+                    <span>Latest 10 orders</span>
+
+                </div>
+
+                <div class="admin-table-container">
+
+                    <table class="admin-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Email</th>
+                                <th>Amount</th>
+                                <th>Payment</th>
+                                <th>Status</th>
+                                <th>Order Date</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for order in recent_orders %}
+
+                                <tr>
+
+                                    <!-- Order ID -->
+
+                                    <td>
+
+                                        #{{ order.id }}
+
+                                    </td>
+
+
+                                    <!-- Customer Name -->
+
+                                    <td>
+
+                                        {{ order.customer_name }}
+
+                                    </td>
+
+
+                                    <!-- Customer Email -->
+
+                                    <td>
+
+                                        {{ order.email }}
+
+                                    </td>
+
+
+                                    <!-- Order Amount -->
+
+                                    <td>
+
+                                        ₹{{ "%.2f"|format(order.total_amount) }}
+
+                                    </td>
+
+
+                                    <!-- Payment Method -->
+
+                                    <td>
+
+                                        {{ order.payment_method }}
+
+                                    </td>
+
+
+                                    <!-- Order Status -->
+
+                                    <td>
+
+                                        <span class="status-badge status-{{ order.status|lower }}">
+
+                                            {{ order.status }}
+
+                                        </span>
+
+                                    </td>
+
+
+                                    <!-- Order Date -->
+
+                                    <td>
+
+                                        {% if order.order_date %}
+
+                                            {{ order.order_date.strftime('%d %b %Y') }}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="7"
+                                        class="empty-table">
+
+                                        No orders available.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- Inventory and Low Stock Alerts -->
+
+            <section class="admin-panel" id="inventory">
+
+                <div class="panel-header">
+
+                    <h2>⚠️ Low Stock Alerts</h2>
+
+                    <span>
+
+                        {{ low_stock_products|length }}
+                        products
+
+                    </span>
+
+                </div>
+
+                {% if low_stock_products %}
+
+                    <div class="admin-table-container">
+
+                        <table class="admin-table">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Product ID</th>
+                                    <th>Product Name</th>
+                                    <th>Category</th>
+                                    <th>Available Stock</th>
+                                    <th>Status</th>
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {% for product in low_stock_products %}
+
+                                    <tr>
+
+                                        <!-- Product ID -->
+
+                                        <td>
+
+                                            #{{ product.id }}
+
+                                        </td>
+
+
+                                        <!-- Product Name -->
+
+                                        <td>
+
+                                            {{ product.name }}
+
+                                        </td>
+
+
+                                        <!-- Product Category -->
+
+                                        <td>
+
+                                            {{ product.category }}
+
+                                        </td>
+
+
+                                        <!-- Available Stock -->
+
+                                        <td>
+
+                                            {{ product.stock }}
+
+                                        </td>
+
+
+                                        <!-- Stock Status -->
+
+                                        <td>
+
+                                            {% if product.stock == 0 %}
+
+                                                <span class="stock-danger">
+
+                                                    Out of Stock
+
+                                                </span>
+
+                                            {% else %}
+
+                                                <span class="stock-warning">
+
+                                                    Low Stock
+
+                                                </span>
+
+                                            {% endif %}
+
+                                        </td>
+
+                                    </tr>
+
+                                {% endfor %}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                {% else %}
+
+                    <div class="stock-success">
+
+                        <h3>✓ Inventory Looks Good!</h3>
+
+                        <p>
+
+                            All products have sufficient stock.
+
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+
+            <!-- Footer -->
+
+            <footer class="admin-footer">
+
+                <p>
+
+                    © 2026 ShopSphere Admin Panel.
+                    All rights reserved.
+
+                </p>
+
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+
+</html>

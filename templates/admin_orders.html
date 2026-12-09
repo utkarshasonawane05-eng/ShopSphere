@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Orders | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body class="admin-body admin-orders-page">
+
+    <main class="manage-products-container">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="back-dashboard">
+            ← Back to Dashboard
+        </a>
+
+        <div class="manage-products-header">
+
+            <div>
+                <h1>Manage Orders</h1>
+                <p>View and manage all customer orders.</p>
+            </div>
+
+        </div>
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="{{ category }}-message">
+                    {{ message }}
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- Order Statistics -->
+
+        <div class="admin-stats">
+
+            <div class="stat-card orders-card">
+                <h3>Total Orders</h3>
+                <h2>{{ total_orders|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card pending-card">
+                <h3>Pending Orders</h3>
+                <h2>{{ pending_orders|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Confirmed Orders</h3>
+                <h2>{{ confirmed_orders|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Shipped Orders</h3>
+                <h2>{{ shipped_orders|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card revenue-card">
+                <h3>Delivered Orders</h3>
+                <h2>{{ delivered_orders|default(0) }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Cancelled Orders</h3>
+                <h2>{{ cancelled_orders|default(0) }}</h2>
+            </div>
+
+        </div>
+
+        <!-- Customer Orders Table -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>All Customer Orders</h2>
+
+                <span>
+                    {{ orders|length }} Orders
+                </span>
+
+            </div>
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Phone</th>
+                            <th>City</th>
+                            <th>Total Amount</th>
+                            <th>Payment</th>
+                            <th>Order Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                        <tr>
+
+                            <td>
+                                #{{ order.id }}
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    {{ order.customer_name or 'Customer' }}
+                                </strong>
+
+                                <br>
+
+                                <small>
+                                    {{ order.email or '-' }}
+                                </small>
+
+                            </td>
+
+                            <td>
+                                {{ order.phone or '-' }}
+                            </td>
+
+                            <td>
+                                {{ order.city or '-' }}
+                            </td>
+
+                            <td>
+                                ₹{{ "%.2f"|format(order.total_amount|float) }}
+                            </td>
+
+                            <td>
+                                {{ order.payment_method or '-' }}
+                            </td>
+
+                            <td>
+                                {{ order.order_date or '-' }}
+                            </td>
+
+                            <td>
+
+                                <span class="status-badge status-{{ (order.status or 'unknown')|lower }}">
+
+                                    {{ order.status or 'Unknown' }}
+
+                                </span>
+
+                            </td>
+
+                            <!-- Order Action Buttons -->
+
+                            <td>
+
+                                <div class="order-actions">
+
+                                    <a href="{{ url_for('admin_order_details', order_id=order.id) }}"
+                                       class="edit-product-btn">
+
+                                        View Details
+
+                                    </a>
+
+                                    <button type="button"
+                                            class="update-status-btn"
+                                            disabled>
+
+                                        Update Status
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="empty-table">
+
+                                No customer orders available.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+
+        <footer class="admin-footer">
+
+            <p>© 2026 ShopSphere Admin Panel.</p>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

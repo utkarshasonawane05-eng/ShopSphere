@@ -1,0 +1,90 @@
+# ==========================================
+# SHOPSPHERE - GITIGNORE
+# ==========================================
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+credentials.json
+
+# Python virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*$py.class
+
+# Python build and distribution files
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Flask instance folder
+instance/
+.webassets-cache
+
+# Log files
+*.log
+logs/
+
+# Testing and coverage files
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+
+# IDE configuration
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.temp
+*.old
+*~
+
+# Database backups and local databases
+*.sql.gz
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+*.sql
+!schema.sql
+
+# Backup folders
+backup/
+backups/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Node.js dependencies
+node_modules/
+
+# Private customer data
+private_data/
+customer_data/
+exports/

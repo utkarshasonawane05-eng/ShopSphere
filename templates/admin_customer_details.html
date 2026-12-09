@@ -1,0 +1,392 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Details | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="admin-body admin-customers-page">
+
+    <main class="manage-products-container">
+
+        <a href="{{ url_for('admin_customers') }}"
+           class="back-dashboard">
+
+            ← Back to Manage Customers
+
+        </a>
+
+        <!-- Page Header -->
+
+        <div class="manage-products-header">
+
+            <div>
+
+                <h1>Customer Details</h1>
+
+                <p>
+                    View customer profile, purchase
+                    information and order history.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="{{ category }}-message">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- Customer Profile -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Customer Profile</h2>
+
+                <span>Customer #{{ customer.id }}</span>
+
+            </div>
+
+            <div class="customer-details-profile">
+
+                <div class="customer-large-avatar">
+
+                    {{ (customer.name or 'C')[0]|upper }}
+
+                </div>
+
+                <div class="customer-details-info">
+
+                    <h2>{{ customer.name }}</h2>
+
+                    <p>
+
+                        <strong>Email:</strong>
+
+                        {{ customer.email }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Customer ID:</strong>
+
+                        #{{ customer.id }}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Registered On:</strong>
+
+                        {% if customer.created_at %}
+
+                            {{ customer.created_at.strftime('%d %B %Y') }}
+
+                        {% else %}
+
+                            -
+
+                        {% endif %}
+
+                    </p>
+
+                    <p>
+
+                        <strong>Account Role:</strong>
+
+                        {{ customer.role|capitalize }}
+
+                    </p>
+
+                    {% if total_orders > 0 %}
+
+                        <span class="customer-status active">
+
+                            Has Orders
+
+                        </span>
+
+                    {% else %}
+
+                        <span class="customer-status inactive">
+
+                            No Orders
+
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Customer Purchase Statistics -->
+
+        <div class="admin-stats">
+
+            <div class="stat-card orders-card">
+
+                <div class="stat-icon">🛒</div>
+
+                <h3>Total Orders</h3>
+
+                <h2>{{ total_orders }}</h2>
+
+            </div>
+
+            <div class="stat-card revenue-card">
+
+                <div class="stat-icon">💰</div>
+
+                <h3>Total Purchases</h3>
+
+                <h2>
+
+                    ₹{{ "%.2f"|format(total_spent) }}
+
+                </h2>
+
+                <small>Delivered orders only</small>
+
+            </div>
+
+            <div class="stat-card pending-card">
+
+                <div class="stat-icon">⏳</div>
+
+                <h3>Pending Orders</h3>
+
+                <h2>{{ pending_orders }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon">📋</div>
+
+                <h3>Confirmed Orders</h3>
+
+                <h2>{{ confirmed_orders }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon">🚚</div>
+
+                <h3>Shipped Orders</h3>
+
+                <h2>{{ shipped_orders }}</h2>
+
+            </div>
+
+            <div class="stat-card revenue-card">
+
+                <div class="stat-icon">✅</div>
+
+                <h3>Delivered Orders</h3>
+
+                <h2>{{ delivered_orders }}</h2>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-icon">❌</div>
+
+                <h3>Cancelled Orders</h3>
+
+                <h2>{{ cancelled_orders }}</h2>
+
+            </div>
+
+        </div>
+
+        <!-- Customer Order History -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Customer Order History</h2>
+
+                <span>{{ orders|length }} Orders</span>
+
+            </div>
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Order ID</th>
+                            <th>Order Date</th>
+                            <th>Total Amount</th>
+                            <th>Payment Method</th>
+                            <th>Shipping Address</th>
+                            <th>Phone</th>
+                            <th>Order Status</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for order in orders %}
+
+                        <tr>
+
+                            <td>
+
+                                #{{ order.id }}
+
+                            </td>
+
+                            <td>
+
+                                {% if order.order_date %}
+
+                                    {{ order.order_date.strftime('%d %b %Y') }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                ₹{{ "%.2f"|format(order.total_amount) }}
+
+                            </td>
+
+                            <td>
+
+                                {{ order.payment_method or '-' }}
+
+                            </td>
+
+                            <td>
+
+                                <div class="customer-order-address">
+
+                                    {{ order.shipping_address or '-' }}
+
+                                    <br>
+
+                                    {{ order.city or '' }}
+
+                                    {{ order.state or '' }}
+
+                                    <br>
+
+                                    {{ order.pincode or '' }}
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                {{ order.phone or '-' }}
+
+                            </td>
+
+                            <td>
+
+                                <span class="status-badge status-{{ order.status|lower }}">
+
+                                    {{ order.status }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                <a href="{{ url_for('admin_order_details', order_id=order.id) }}"
+                                   class="edit-product-btn">
+
+                                    View Order
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="8"
+                                class="empty-table">
+
+                                This customer has not placed any orders yet.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+
+        <footer class="admin-footer">
+
+            <p>
+
+                © 2026 ShopSphere Admin Panel.
+
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

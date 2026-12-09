@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="auth-body">
+
+    <div class="auth-container">
+
+        <h1>ShopSphere</h1>
+
+        <h2>Welcome Back</h2>
+
+        <p>Login to continue shopping.</p>
+
+        <!-- Error Message -->
+
+        {% if error %}
+
+            <div class="error-message">
+
+                {{ error }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- Success Message -->
+
+        {% if success %}
+
+            <div class="success-message">
+
+                {{ success }}
+
+            </div>
+
+        {% endif %}
+
+        <!-- Login Form -->
+
+        <form method="POST"
+              action="{{ url_for('login') }}">
+
+            <!-- CSRF Security Token -->
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <!-- Email Address -->
+
+            <label for="email">Email Address</label>
+
+            <input type="email"
+                   id="email"
+                   name="email"
+                   placeholder="Enter your email"
+                   autocomplete="email"
+                   required>
+
+            <!-- Password -->
+
+            <label for="password">Password</label>
+
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Enter your password"
+                   autocomplete="current-password"
+                   required>
+
+            <!-- Login Button -->
+
+            <button type="submit">
+
+                Login
+
+            </button>
+
+        </form>
+
+        <!-- Registration Link -->
+
+        <p>Don't have an account?</p>
+
+        <a href="{{ url_for('register') }}">
+
+            Create Account
+
+        </a>
+
+        <!-- Back to Home -->
+
+        <a href="{{ url_for('home') }}">
+
+            Back to Home
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>

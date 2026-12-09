@@ -1,0 +1,344 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Manage Customers | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="admin-body admin-customers-page">
+
+    <main class="manage-products-container">
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="back-dashboard">
+
+            ← Back to Dashboard
+
+        </a>
+
+        <!-- Page Header -->
+
+        <div class="manage-products-header">
+
+            <div>
+
+                <h1>Manage Customers</h1>
+
+                <p>
+                    View registered customers and
+                    their purchase information.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="{{ category }}-message">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- Customer Statistics -->
+
+        <div class="admin-stats">
+
+            <div class="stat-card customers-card">
+
+                <h3>Total Customers</h3>
+
+                <h2>{{ total_customers|default(0) }}</h2>
+
+            </div>
+
+            <div class="stat-card orders-card">
+
+                <h3>Customers With Orders</h3>
+
+                <h2>{{ active_customers|default(0) }}</h2>
+
+            </div>
+
+            <div class="stat-card pending-card">
+
+                <h3>Customers Without Orders</h3>
+
+                <h2>{{ inactive_customers|default(0) }}</h2>
+
+            </div>
+
+            <div class="stat-card revenue-card">
+
+                <h3>Delivered Order Value</h3>
+
+                <h2>
+
+                    ₹{{ "%.2f"|format(total_customer_revenue|default(0)) }}
+
+                </h2>
+
+            </div>
+
+        </div>
+
+        <!-- Customer Search -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Search Customers</h2>
+
+            </div>
+
+            <form method="GET"
+                  action="{{ url_for('admin_customers') }}"
+                  class="customer-search-form">
+
+                <input type="search"
+                       name="search"
+                       placeholder="Search by customer name or email..."
+                       value="{{ search|default('') }}"
+                       aria-label="Search customers">
+
+                <button type="submit"
+                        class="save-product-btn">
+
+                    Search
+
+                </button>
+
+                <a href="{{ url_for('admin_customers') }}"
+                   class="reset-search-btn">
+
+                    Reset
+
+                </a>
+
+            </form>
+
+        </section>
+
+        <!-- Customer Table -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Registered Customers</h2>
+
+                <span>
+
+                    {{ customers|length }}
+                    {{ 'Customer' if customers|length == 1 else 'Customers' }}
+
+                </span>
+
+            </div>
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Customer ID</th>
+                            <th>Customer Name</th>
+                            <th>Email Address</th>
+                            <th>Registration Date</th>
+                            <th>Total Orders</th>
+                            <th>Delivered Orders</th>
+                            <th>Total Purchases</th>
+                            <th>Customer Activity</th>
+                            <th>Actions</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for customer in customers %}
+
+                        <tr>
+
+                            <!-- Customer ID -->
+
+                            <td>
+
+                                #{{ customer.id }}
+
+                            </td>
+
+                            <!-- Customer Name and Avatar -->
+
+                            <td>
+
+                                <div class="customer-profile">
+
+                                    <div class="customer-avatar">
+
+                                        {{ (customer.name or 'C')[0]|upper }}
+
+                                    </div>
+
+                                    <strong>
+
+                                        {{ customer.name }}
+
+                                    </strong>
+
+                                </div>
+
+                            </td>
+
+                            <!-- Email Address -->
+
+                            <td>
+
+                                {{ customer.email }}
+
+                            </td>
+
+                            <!-- Registration Date -->
+
+                            <td>
+
+                                {% if customer.created_at %}
+
+                                    {{ customer.created_at.strftime('%d %b %Y') }}
+
+                                {% else %}
+
+                                    -
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Total Orders -->
+
+                            <td>
+
+                                {{ customer.total_orders }}
+
+                            </td>
+
+                            <!-- Delivered Orders -->
+
+                            <td>
+
+                                {{ customer.delivered_orders }}
+
+                            </td>
+
+                            <!-- Total Purchases -->
+
+                            <td>
+
+                                ₹{{ "%.2f"|format(customer.total_spent) }}
+
+                            </td>
+
+                            <!-- Customer Activity -->
+
+                            <td>
+
+                                {% if customer.total_orders > 0 %}
+
+                                    <span class="customer-status active">
+
+                                        Has Orders
+
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="customer-status inactive">
+
+                                        No Orders
+
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- View Customer Details -->
+
+                            <td>
+
+                                <a href="{{ url_for('admin_customer_details', customer_id=customer.id) }}"
+                                   class="edit-product-btn">
+
+                                    View Details
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="empty-table">
+
+                                No customers found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+
+        <footer class="admin-footer">
+
+            <p>
+
+                © 2026 ShopSphere Admin Panel.
+
+            </p>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

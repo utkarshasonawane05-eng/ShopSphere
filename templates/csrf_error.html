@@ -1,0 +1,158 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Security Error | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .security-error-card {
+            width: 100%;
+            max-width: 550px;
+            background: #ffffff;
+            padding: 45px 30px;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.08);
+        }
+
+        .security-icon {
+            font-size: 65px;
+            margin-bottom: 20px;
+        }
+
+        .error-code {
+            font-size: 65px;
+            font-weight: bold;
+            color: #dc2626;
+            margin: 0;
+        }
+
+        .security-error-card h1 {
+            font-size: 26px;
+            color: #0f172a;
+            margin: 15px 0;
+        }
+
+        .security-error-card p {
+            color: #64748b;
+            font-size: 15px;
+            line-height: 1.8;
+        }
+
+        .security-note {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 25px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .security-home-btn {
+            display: inline-block;
+            background: #2563eb;
+            color: #ffffff;
+            padding: 14px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .security-home-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .security-home-btn:focus-visible {
+            outline: 3px solid #93c5fd;
+            outline-offset: 4px;
+        }
+
+        .security-footer {
+            margin-top: 30px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <main class="security-error-card">
+
+        <div class="security-icon">
+
+            🛡️
+
+        </div>
+
+        <div class="error-code">
+
+            400
+
+        </div>
+
+        <h1>Security Verification Failed</h1>
+
+        <p>
+
+            Your request could not be verified.
+
+            The security token may be missing,
+            invalid or expired.
+
+        </p>
+
+        <div class="security-note">
+
+            Please return to the website,
+            reopen the form and try again.
+
+        </div>
+
+        <a href="{{ url_for('home') }}"
+           class="security-home-btn">
+
+            Return to Home
+
+        </a>
+
+        <div class="security-footer">
+
+            ShopSphere Secure Shopping Platform
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

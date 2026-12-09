@@ -1,0 +1,287 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Order Details | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="admin-body admin-orders-page">
+
+    <main class="manage-products-container">
+
+        <a href="{{ url_for('admin_orders') }}"
+           class="back-dashboard">
+
+            ← Back to Manage Orders
+
+        </a>
+
+        <div class="manage-products-header">
+
+            <div>
+
+                <h1>Order #{{ order.id }}</h1>
+
+                <p>Complete customer order information.</p>
+
+            </div>
+
+            <span class="status-badge status-{{ order.status|lower }}">
+
+                {{ order.status }}
+
+            </span>
+
+        </div>
+
+        <!-- Customer Information -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Customer Information</h2>
+
+            </div>
+
+            <div class="order-details-grid">
+
+                <div class="order-info-card">
+
+                    <h3>Customer Details</h3>
+
+                    <p>
+                        <strong>Name:</strong>
+                        {{ order.customer_name or '-' }}
+                    </p>
+
+                    <p>
+                        <strong>Email:</strong>
+                        {{ order.email or '-' }}
+                    </p>
+
+                    <p>
+                        <strong>Phone:</strong>
+                        {{ order.phone or '-' }}
+                    </p>
+
+                </div>
+
+                <div class="order-info-card">
+
+                    <h3>Shipping Address</h3>
+
+                    <p>
+                        {{ order.shipping_address or '-' }}
+                    </p>
+
+                    <p>
+                        {{ order.city or '-' }},
+                        {{ order.state or '-' }}
+                    </p>
+
+                    <p>
+                        <strong>PIN Code:</strong>
+                        {{ order.pincode or '-' }}
+                    </p>
+
+                </div>
+
+                <div class="order-info-card">
+
+                    <h3>Order Information</h3>
+
+                    <p>
+                        <strong>Order ID:</strong>
+                        #{{ order.id }}
+                    </p>
+
+                    <p>
+                        <strong>Order Date:</strong>
+                        {{ order.order_date or '-' }}
+                    </p>
+
+                    <p>
+                        <strong>Payment Method:</strong>
+                        {{ order.payment_method or '-' }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ order.status }}
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- Purchased Products -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Purchased Products</h2>
+
+                <span>
+                    {{ order_items|length }} Products
+                </span>
+
+            </div>
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Image</th>
+                            <th>Product Name</th>
+                            <th>Unit Price</th>
+                            <th>Quantity</th>
+                            <th>Subtotal</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in order_items %}
+
+                        <tr>
+
+                            <td>
+
+                                {% if item.image %}
+
+                                    <img
+                                        src="{{ url_for('static', filename='nimages/' + item.image) }}"
+                                        alt="{{ item.name or 'Product' }}"
+                                        class="manage-product-image"
+                                        width="65"
+                                        height="65">
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.name or 'Unavailable Product' }}
+
+                            </td>
+
+                            <td>
+
+                                ₹{{ "%.2f"|format(item.price) }}
+
+                            </td>
+
+                            <td>
+
+                                {{ item.quantity }}
+
+                            </td>
+
+                            <td>
+
+                                ₹{{ "%.2f"|format(item.subtotal) }}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="empty-table">
+
+                                No purchased products found.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Payment Summary -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Payment Summary</h2>
+
+            </div>
+
+            <div class="admin-payment-summary">
+
+                <p>
+
+                    <strong>Payment Method:</strong>
+
+                    {{ order.payment_method or '-' }}
+
+                </p>
+
+                <p>
+
+                    <strong>Order Status:</strong>
+
+                    {{ order.status }}
+
+                </p>
+
+                <div class="admin-order-total">
+
+                    <h3>Total Order Amount</h3>
+
+                    <h2>
+
+                        ₹{{ "%.2f"|format(order.total_amount) }}
+
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <footer class="admin-footer">
+
+            <p>© 2026 ShopSphere Admin Panel.</p>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

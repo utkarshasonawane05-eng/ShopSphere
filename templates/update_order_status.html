@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Update Order Status | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body class="admin-body admin-orders-page">
+
+    <main class="product-form-container">
+
+        <!-- Back to Manage Orders -->
+
+        <a href="{{ url_for('admin_orders') }}"
+           class="back-dashboard">
+
+            ← Back to Manage Orders
+
+        </a>
+
+        <h1>Update Order Status</h1>
+
+        <p>
+
+            Manage the delivery status of customer orders.
+
+        </p>
+
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- Order Information -->
+
+        <section class="order-info-card">
+
+            <h3>Order Information</h3>
+
+            <p>
+
+                <strong>Order ID:</strong>
+
+                #{{ order.id }}
+
+            </p>
+
+            <p>
+
+                <strong>Customer Name:</strong>
+
+                {{ order.customer_name or 'Customer' }}
+
+            </p>
+
+            <p>
+
+                <strong>Email:</strong>
+
+                {{ order.email or '-' }}
+
+            </p>
+
+            <p>
+
+                <strong>Total Amount:</strong>
+
+                ₹{{ "%.2f"|format(order.total_amount) }}
+
+            </p>
+
+            <p>
+
+                <strong>Payment Method:</strong>
+
+                {{ order.payment_method or '-' }}
+
+            </p>
+
+            <p>
+
+                <strong>Current Status:</strong>
+
+                <span class="status-badge status-{{ order.status|lower }}">
+
+                    {{ order.status }}
+
+                </span>
+
+            </p>
+
+        </section>
+
+
+        <!-- Update Status Form -->
+
+        {% if allowed_statuses %}
+
+        <form method="POST"
+              action="{{ url_for('update_order_status', order_id=order.id) }}"
+              class="admin-product-form">
+
+
+            <!-- Flask-WTF CSRF Security Token -->
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <!-- Select New Status -->
+
+            <label for="status">
+
+                Select New Order Status
+
+            </label>
+
+            <select id="status"
+                    name="status"
+                    required>
+
+                <option value="">
+
+                    -- Select New Status --
+
+                </option>
+
+                {% for status in allowed_statuses %}
+
+                    <option value="{{ status }}">
+
+                        {{ status }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <!-- Status Information -->
+
+            <div class="order-status-note">
+
+                <p>
+
+                    <strong>Important:</strong>
+
+                    Updating the order status will also
+                    update the customer's order tracking page.
+
+                </p>
+
+                <p>
+
+                    Cancelling an order will automatically
+                    restore the purchased product quantities
+                    to inventory.
+
+                </p>
+
+            </div>
+
+
+            <!-- Update Order Status Button -->
+
+            <button type="submit"
+                    class="save-product-btn"
+                    onclick="return confirm('Are you sure you want to update this order status?');">
+
+                Update Order Status
+
+            </button>
+
+        </form>
+
+        {% else %}
+
+
+            <!-- Final Order Status Information -->
+
+            <div class="order-status-note">
+
+                <p>
+
+                    This order has been {{ order.status|lower }}
+                    and its status cannot be changed further.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+        <!-- View Order Details -->
+
+        <a href="{{ url_for('admin_order_details', order_id=order.id) }}"
+           class="back-dashboard">
+
+            View Complete Order Details →
+
+        </a>
+
+
+        <!-- Footer -->
+
+        <footer class="admin-footer">
+
+            <p>© 2026 ShopSphere Admin Panel.</p>
+
+        </footer>
+
+    </main>
+
+</body>
+
+</html>

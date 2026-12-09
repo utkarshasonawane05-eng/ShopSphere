@@ -1,0 +1,373 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ShopSphere | Online Shopping</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h1 class="logo">ShopSphere</h1>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="#products">Products</a>
+
+            <a href="#about">About</a>
+
+            <a href="{{ url_for('view_cart') }}">
+                🛒 Cart
+            </a>
+
+            {% if session.get('user_id') %}
+
+                <!-- My Orders and Order Tracking -->
+
+                <a href="{{ url_for('my_orders') }}">
+                    My Orders
+                </a>
+
+                <span class="welcome-user">
+                    Hi, {{ session.get('user_name') }}
+                </span>
+
+                <!-- Secure Logout Form -->
+
+                <form action="{{ url_for('logout') }}"
+                      method="POST"
+                      class="logout-form">
+
+                    <!-- CSRF Security Token -->
+
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token() }}">
+
+                    <button type="submit"
+                            class="logout-btn">
+
+                        Logout
+
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <a href="{{ url_for('login') }}">
+                    Login
+                </a>
+
+                <a href="{{ url_for('register') }}">
+                    Register
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </nav>
+
+
+    <!-- Flash Messages -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="{{ category }}-message">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- Hero Section -->
+
+    <section class="hero">
+
+        <p>DISCOVER. SHOP. ENJOY.</p>
+
+        <h1>Upgrade Your Everyday Style</h1>
+
+        <p>Discover quality products at affordable prices.</p>
+
+        <a href="#products" class="shop-btn">
+
+            Shop Now
+
+        </a>
+
+    </section>
+
+
+    <!-- Products Section -->
+
+    <section class="products" id="products">
+
+        <h2>Featured Products</h2>
+
+
+        <!-- Search and Filter -->
+
+        <div class="filter-container">
+
+            <form action="{{ url_for('home') }}#products"
+                  method="GET"
+                  class="filter-form">
+
+                <input type="search"
+                       name="search"
+                       placeholder="Search for products..."
+                       value="{{ search }}"
+                       aria-label="Search products">
+
+
+                <!-- Category Filter -->
+
+                <select name="category"
+                        aria-label="Product category">
+
+                    <option value="">
+
+                        All Categories
+
+                    </option>
+
+                    {% for category in categories %}
+
+                        <option value="{{ category.category }}"
+
+                            {% if selected_category == category.category %}
+                                selected
+                            {% endif %}>
+
+                            {{ category.category }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <!-- Price Sorting -->
+
+                <select name="sort"
+                        aria-label="Sort products">
+
+                    <option value="">
+
+                        Sort By
+
+                    </option>
+
+                    <option value="price_low"
+
+                        {% if selected_sort == 'price_low' %}
+                            selected
+                        {% endif %}>
+
+                        Price: Low to High
+
+                    </option>
+
+                    <option value="price_high"
+
+                        {% if selected_sort == 'price_high' %}
+                            selected
+                        {% endif %}>
+
+                        Price: High to Low
+
+                    </option>
+
+                    <option value="name"
+
+                        {% if selected_sort == 'name' %}
+                            selected
+                        {% endif %}>
+
+                        Name: A to Z
+
+                    </option>
+
+                </select>
+
+
+                <!-- Search Button -->
+
+                <button type="submit"
+                        class="search-btn">
+
+                    Search
+
+                </button>
+
+
+                <!-- Reset Button -->
+
+                <a href="{{ url_for('home') }}#products"
+                   class="reset-btn">
+
+                    Reset
+
+                </a>
+
+            </form>
+
+        </div>
+
+
+        <!-- Product Count -->
+
+        <p class="product-count">
+
+            Showing {{ products|length }} products
+
+        </p>
+
+
+        <!-- Product Cards -->
+
+        <div class="product-grid">
+
+            {% for product in products %}
+
+                <div class="product-card">
+
+
+                    <!-- Product Image -->
+
+                    <div class="product-image">
+
+                        <img src="{{ url_for('static', filename='nimages/' + product.image) }}"
+                             alt="{{ product.name }}">
+
+                    </div>
+
+
+                    <!-- Product Category -->
+
+                    <span class="category-tag">
+
+                        {{ product.category }}
+
+                    </span>
+
+
+                    <!-- Product Information -->
+
+                    <h3>{{ product.name }}</h3>
+
+                    <small>{{ product.description }}</small>
+
+                    <p>
+
+                        ₹{{ "%.2f"|format(product.price) }}
+
+                    </p>
+
+                    <small>
+
+                        Available Stock: {{ product.stock }}
+
+                    </small>
+
+
+                    <!-- Secure Add to Cart Form -->
+
+                    {% if product.stock > 0 %}
+
+                        <form action="{{ url_for('add_to_cart', product_id=product.id) }}"
+                              method="POST">
+
+                            <!-- CSRF Security Token -->
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit">
+
+                                Add to Cart
+
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <button type="button" disabled>
+
+                            Out of Stock
+
+                        </button>
+
+                    {% endif %}
+
+                </div>
+
+            {% else %}
+
+
+                <!-- No Products Found -->
+
+                <div class="no-products">
+
+                    <h2>No Products Found</h2>
+
+                    <p>Try another search or category.</p>
+
+                    <a href="{{ url_for('home') }}#products"
+                       class="reset-btn">
+
+                        View All Products
+
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer id="about">
+
+        <h3>ShopSphere</h3>
+
+        <p>Your everyday shopping destination.</p>
+
+        <p>© 2026 ShopSphere. All rights reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>

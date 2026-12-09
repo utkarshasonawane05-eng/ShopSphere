@@ -1,0 +1,1054 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Sales Analytics | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Chart.js Library -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+
+</head>
+
+<body class="admin-body admin-analytics-page">
+
+    <main class="manage-products-container">
+
+        <!-- Back Button -->
+
+        <a href="{{ url_for('admin_dashboard') }}"
+           class="back-dashboard">
+
+            ← Back to Dashboard
+
+        </a>
+
+        <!-- Page Header -->
+
+        <div class="manage-products-header">
+
+            <div>
+
+                <h1>Sales Analytics</h1>
+
+                <p>
+                    Monitor your business performance,
+                    sales trends and product statistics.
+                </p>
+
+            </div>
+
+        </div>
+
+        <!-- Flash Messages -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="{{ category }}-message">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- Analytics Statistics -->
+
+        <div class="admin-stats">
+
+            <!-- Total Revenue -->
+
+            <div class="stat-card revenue-card">
+
+                <div class="stat-icon">💰</div>
+
+                <h3>Total Revenue</h3>
+
+                <h2>
+
+                    ₹{{ "%.2f"|format(total_revenue|default(0, true)|float) }}
+
+                </h2>
+
+                <small>Delivered orders only</small>
+
+            </div>
+
+            <!-- Total Orders -->
+
+            <div class="stat-card orders-card">
+
+                <div class="stat-icon">🛒</div>
+
+                <h3>Total Orders</h3>
+
+                <h2>
+
+                    {{ total_orders|default(0, true) }}
+
+                </h2>
+
+                <small>All customer orders</small>
+
+            </div>
+
+            <!-- Total Units Sold -->
+
+            <div class="stat-card revenue-card">
+
+                <div class="stat-icon">📦</div>
+
+                <h3>Total Units Sold</h3>
+
+                <h2>
+
+                    {{ total_units_sold|default(0, true) }}
+
+                </h2>
+
+                <small>Delivered product quantities</small>
+
+            </div>
+
+            <!-- Average Order Value -->
+
+            <div class="stat-card customers-card">
+
+                <div class="stat-icon">📊</div>
+
+                <h3>Average Order Value</h3>
+
+                <h2>
+
+                    ₹{{ "%.2f"|format(average_order_value|default(0, true)|float) }}
+
+                </h2>
+
+                <small>Delivered orders only</small>
+
+            </div>
+
+            <!-- Order Completion Rate -->
+
+            <div class="stat-card revenue-card">
+
+                <div class="stat-icon">✅</div>
+
+                <h3>Order Completion Rate</h3>
+
+                <h2>
+
+                    {{ "%.2f"|format(completion_rate|default(0, true)|float) }}%
+
+                </h2>
+
+                <small>Delivered orders percentage</small>
+
+            </div>
+
+            <!-- Cancellation Rate -->
+
+            <div class="stat-card pending-card">
+
+                <div class="stat-icon">❌</div>
+
+                <h3>Cancellation Rate</h3>
+
+                <h2>
+
+                    {{ "%.2f"|format(cancellation_rate|default(0, true)|float) }}%
+
+                </h2>
+
+                <small>Cancelled orders percentage</small>
+
+            </div>
+
+        </div>
+
+        <!-- Monthly Sales Chart -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>📈 Monthly Sales Performance</h2>
+
+                <span>Last 12 months</span>
+
+            </div>
+
+            <div class="analytics-chart-container"
+                 style="position: relative; height: 320px;">
+
+                <canvas id="monthlySalesChart"
+                        role="img"
+                        aria-label="Monthly delivered order value">
+
+                </canvas>
+
+            </div>
+
+        </section>
+
+        <!-- Analytics Charts Grid -->
+
+        <div class="analytics-charts-grid">
+
+            <!-- Order Status Chart -->
+
+            <section class="admin-panel">
+
+                <div class="panel-header">
+
+                    <h2>Order Status Distribution</h2>
+
+                </div>
+
+                <div class="analytics-chart-container"
+                     style="position: relative; height: 320px;">
+
+                    <canvas id="orderStatusChart"
+                            role="img"
+                            aria-label="Order status distribution">
+
+                    </canvas>
+
+                </div>
+
+            </section>
+
+            <!-- Category Sales Chart -->
+
+            <section class="admin-panel">
+
+                <div class="panel-header">
+
+                    <h2>Category-wise Sales</h2>
+
+                </div>
+
+                <div class="analytics-chart-container"
+                     style="position: relative; height: 320px;">
+
+                    <canvas id="categorySalesChart"
+                            role="img"
+                            aria-label="Sales by product category">
+
+                    </canvas>
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Best Selling Products Chart -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>🏆 Best-Selling Products</h2>
+
+                <span>Top 5 Products</span>
+
+            </div>
+
+            <div class="analytics-chart-container"
+                 style="position: relative; height: 320px;">
+
+                <canvas id="bestProductsChart"
+                        role="img"
+                        aria-label="Best-selling products">
+
+                </canvas>
+
+            </div>
+
+        </section>
+
+        <!-- Product Sales Report -->
+
+        <section class="admin-panel">
+
+            <div class="panel-header">
+
+                <h2>Product Sales Report</h2>
+
+                <span>Top 5 · Delivered orders only</span>
+
+            </div>
+
+            <div class="admin-table-container">
+
+                <table class="admin-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Rank</th>
+                            <th>Product Image</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Units Sold</th>
+                            <th>Total Sales</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for product in best_products|default([], true) %}
+
+                        <tr>
+
+                            <!-- Product Rank -->
+
+                            <td>
+
+                                #{{ loop.index }}
+
+                            </td>
+
+                            <!-- Product Image -->
+
+                            <td>
+
+                                {% if product.image %}
+
+                                    <img
+                                        src="{{ url_for('static', filename='nimages/' + product.image) }}"
+                                        alt="{{ product.name }}"
+                                        class="manage-product-image"
+                                        width="65"
+                                        height="65"
+                                        loading="lazy">
+
+                                {% else %}
+
+                                    No Image
+
+                                {% endif %}
+
+                            </td>
+
+                            <!-- Product Name -->
+
+                            <td>
+
+                                <strong>
+
+                                    {{ product.name or 'Unknown Product' }}
+
+                                </strong>
+
+                            </td>
+
+                            <!-- Product Category -->
+
+                            <td>
+
+                                {{ product.category or 'Uncategorized' }}
+
+                            </td>
+
+                            <!-- Units Sold -->
+
+                            <td>
+
+                                {{ product.units_sold|default(0, true) }}
+
+                            </td>
+
+                            <!-- Total Sales -->
+
+                            <td>
+
+                                ₹{{ "%.2f"|format(product.total_sales|default(0, true)|float) }}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6"
+                                class="empty-table">
+
+                                No delivered sales available yet.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- Footer -->
+
+        <footer class="admin-footer">
+
+            <p>
+
+                © 2026 ShopSphere Admin Panel.
+
+            </p>
+
+        </footer>
+
+    </main>
+
+    <!-- ==================================
+         FLASK ANALYTICS DATA
+    =================================== -->
+
+    <div id="analyticsData"
+         hidden
+         data-monthly-labels='{{ monthly_labels|default([], true)|tojson }}'
+         data-monthly-revenue='{{ monthly_revenue|default([], true)|tojson }}'
+         data-status-labels='{{ status_labels|default([], true)|tojson }}'
+         data-status-values='{{ status_values|default([], true)|tojson }}'
+         data-category-labels='{{ category_labels|default([], true)|tojson }}'
+         data-category-revenue='{{ category_revenue|default([], true)|tojson }}'
+         data-product-labels='{{ product_labels|default([], true)|tojson }}'
+         data-product-units='{{ product_units|default([], true)|tojson }}'>
+
+    </div>
+
+    <!-- ==================================
+         JAVASCRIPT CHART CONFIGURATION
+    =================================== -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Read analytics data from Flask
+
+            const analyticsData =
+                document.getElementById("analyticsData");
+
+            // Safely convert JSON data
+
+            function readData(key) {
+
+                try {
+
+                    const value = JSON.parse(
+                        analyticsData.dataset[key] || "[]"
+                    );
+
+                    return Array.isArray(value)
+                        ? value
+                        : [];
+
+                } catch (error) {
+
+                    console.error(
+                        "Invalid analytics data:",
+                        key,
+                        error
+                    );
+
+                    return [];
+
+                }
+
+            }
+
+            const monthlyLabels =
+                readData("monthlyLabels");
+
+            const monthlyRevenue =
+                readData("monthlyRevenue").map(Number);
+
+            const statusLabels =
+                readData("statusLabels");
+
+            const statusValues =
+                readData("statusValues").map(Number);
+
+            const categoryLabels =
+                readData("categoryLabels");
+
+            const categoryRevenue =
+                readData("categoryRevenue").map(Number);
+
+            const productLabels =
+                readData("productLabels");
+
+            const productUnits =
+                readData("productUnits").map(Number);
+
+
+            // ==================================
+            // EMPTY CHART MESSAGE
+            // ==================================
+
+            function showEmptyChart(canvasId, message) {
+
+                const canvas =
+                    document.getElementById(canvasId);
+
+                if (!canvas) {
+
+                    return;
+
+                }
+
+                const container = canvas.parentElement;
+
+                const messageElement =
+                    document.createElement("p");
+
+                messageElement.textContent = message;
+
+                messageElement.style.textAlign = "center";
+
+                messageElement.style.color = "#64748b";
+
+                messageElement.style.padding = "30px";
+
+                messageElement.style.fontSize = "15px";
+
+                container.replaceChildren(messageElement);
+
+            }
+
+
+            // ==================================
+            // CHECK CHART.JS LIBRARY
+            // ==================================
+
+            if (typeof Chart === "undefined") {
+
+                document.querySelectorAll(
+                    ".analytics-chart-container"
+                ).forEach(function (container) {
+
+                    container.textContent =
+                        "Unable to load charts. Check your internet connection.";
+
+                });
+
+                return;
+
+            }
+
+
+            // ==================================
+            // CURRENCY FORMATTER
+            // ==================================
+
+            const currencyFormatter =
+                new Intl.NumberFormat("en-IN", {
+
+                    style: "currency",
+
+                    currency: "INR",
+
+                    maximumFractionDigits: 2
+
+                });
+
+
+            // ==================================
+            // 1. MONTHLY SALES LINE CHART
+            // ==================================
+
+            if (monthlyLabels.length > 0) {
+
+                new Chart(
+
+                    document.getElementById(
+                        "monthlySalesChart"
+                    ),
+
+                    {
+
+                        type: "line",
+
+                        data: {
+
+                            labels: monthlyLabels,
+
+                            datasets: [{
+
+                                label: "Delivered Sales (₹)",
+
+                                data: monthlyRevenue,
+
+                                borderColor: "#2563eb",
+
+                                backgroundColor:
+                                    "rgba(37, 99, 235, 0.12)",
+
+                                borderWidth: 3,
+
+                                fill: true,
+
+                                tension: 0.35,
+
+                                pointRadius: 4,
+
+                                pointHoverRadius: 6
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            interaction: {
+
+                                mode: "index",
+
+                                intersect: false
+
+                            },
+
+                            plugins: {
+
+                                legend: {
+
+                                    position: "top"
+
+                                },
+
+                                tooltip: {
+
+                                    callbacks: {
+
+                                        label: function (context) {
+
+                                            return "Revenue: " +
+                                                currencyFormatter.format(
+                                                    context.parsed.y
+                                                );
+
+                                        }
+
+                                    }
+
+                                }
+
+                            },
+
+                            scales: {
+
+                                y: {
+
+                                    beginAtZero: true,
+
+                                    ticks: {
+
+                                        callback: function (value) {
+
+                                            return "₹" +
+                                                Number(value).toLocaleString("en-IN");
+
+                                        }
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                );
+
+            } else {
+
+                showEmptyChart(
+
+                    "monthlySalesChart",
+
+                    "No monthly sales data available."
+
+                );
+
+            }
+
+
+            // ==================================
+            // 2. ORDER STATUS DOUGHNUT CHART
+            // ==================================
+
+            const statusColors = {
+
+                Pending: "#f59e0b",
+
+                Confirmed: "#0891b2",
+
+                Shipped: "#7c3aed",
+
+                Delivered: "#16a34a",
+
+                Cancelled: "#dc2626"
+
+            };
+
+            const totalStatusOrders =
+                statusValues.reduce(
+                    (total, value) => total + value,
+                    0
+                );
+
+            if (totalStatusOrders > 0) {
+
+                new Chart(
+
+                    document.getElementById(
+                        "orderStatusChart"
+                    ),
+
+                    {
+
+                        type: "doughnut",
+
+                        data: {
+
+                            labels: statusLabels,
+
+                            datasets: [{
+
+                                data: statusValues,
+
+                                backgroundColor:
+                                    statusLabels.map(
+                                        status =>
+                                            statusColors[status]
+                                            || "#94a3b8"
+                                    ),
+
+                                borderWidth: 2,
+
+                                borderColor: "#ffffff",
+
+                                hoverOffset: 8
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            cutout: "65%",
+
+                            plugins: {
+
+                                legend: {
+
+                                    position: "bottom"
+
+                                },
+
+                                tooltip: {
+
+                                    callbacks: {
+
+                                        label: function (context) {
+
+                                            const count =
+                                                Number(context.raw);
+
+                                            const percentage =
+                                                totalStatusOrders > 0
+                                                ? (
+                                                    count /
+                                                    totalStatusOrders *
+                                                    100
+                                                ).toFixed(2)
+                                                : "0.00";
+
+                                            return context.label +
+                                                ": " +
+                                                count +
+                                                " (" +
+                                                percentage +
+                                                "%)";
+
+                                        }
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                );
+
+            } else {
+
+                showEmptyChart(
+
+                    "orderStatusChart",
+
+                    "No customer orders available yet."
+
+                );
+
+            }
+
+
+            // ==================================
+            // 3. CATEGORY-WISE SALES CHART
+            // ==================================
+
+            if (categoryLabels.length > 0) {
+
+                new Chart(
+
+                    document.getElementById(
+                        "categorySalesChart"
+                    ),
+
+                    {
+
+                        type: "bar",
+
+                        data: {
+
+                            labels: categoryLabels,
+
+                            datasets: [{
+
+                                label: "Category Sales (₹)",
+
+                                data: categoryRevenue,
+
+                                backgroundColor: "#0891b2",
+
+                                borderRadius: 7,
+
+                                maxBarThickness: 65
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            plugins: {
+
+                                legend: {
+
+                                    display: false
+
+                                },
+
+                                tooltip: {
+
+                                    callbacks: {
+
+                                        label: function (context) {
+
+                                            return "Sales: " +
+                                                currencyFormatter.format(
+                                                    context.parsed.y
+                                                );
+
+                                        }
+
+                                    }
+
+                                }
+
+                            },
+
+                            scales: {
+
+                                y: {
+
+                                    beginAtZero: true,
+
+                                    ticks: {
+
+                                        callback: function (value) {
+
+                                            return "₹" +
+                                                Number(value).toLocaleString("en-IN");
+
+                                        }
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                );
+
+            } else {
+
+                showEmptyChart(
+
+                    "categorySalesChart",
+
+                    "No delivered category sales available yet."
+
+                );
+
+            }
+
+
+            // ==================================
+            // 4. BEST-SELLING PRODUCTS CHART
+            // ==================================
+
+            if (productLabels.length > 0) {
+
+                new Chart(
+
+                    document.getElementById(
+                        "bestProductsChart"
+                    ),
+
+                    {
+
+                        type: "bar",
+
+                        data: {
+
+                            labels: productLabels,
+
+                            datasets: [{
+
+                                label: "Units Sold",
+
+                                data: productUnits,
+
+                                backgroundColor: "#16a34a",
+
+                                borderRadius: 7,
+
+                                maxBarThickness: 45
+
+                            }]
+
+                        },
+
+                        options: {
+
+                            indexAxis: "y",
+
+                            responsive: true,
+
+                            maintainAspectRatio: false,
+
+                            plugins: {
+
+                                legend: {
+
+                                    display: false
+
+                                },
+
+                                tooltip: {
+
+                                    callbacks: {
+
+                                        label: function (context) {
+
+                                            return "Units Sold: " +
+                                                context.parsed.x;
+
+                                        }
+
+                                    }
+
+                                }
+
+                            },
+
+                            scales: {
+
+                                x: {
+
+                                    beginAtZero: true,
+
+                                    ticks: {
+
+                                        precision: 0
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                );
+
+            } else {
+
+                showEmptyChart(
+
+                    "bestProductsChart",
+
+                    "No best-selling products available yet."
+
+                );
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,378 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Shopping Cart | ShopSphere</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+
+    <nav class="navbar">
+
+        <h1 class="logo">ShopSphere</h1>
+
+        <div class="nav-links">
+
+            <a href="{{ url_for('home') }}">Home</a>
+
+            <a href="{{ url_for('home') }}#products">
+                Products
+            </a>
+
+            <a href="{{ url_for('view_cart') }}">
+                🛒 Cart
+            </a>
+
+            <a href="{{ url_for('my_orders') }}">
+                My Orders
+            </a>
+
+            <span class="welcome-user">
+                Hi, {{ session.get('user_name') }}
+            </span>
+
+            <!-- Secure Logout Form -->
+
+            <form action="{{ url_for('logout') }}"
+                  method="POST"
+                  class="logout-form">
+
+                <!-- CSRF Security Token -->
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="logout-btn">
+
+                    Logout
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </nav>
+
+
+    <!-- Flash Messages -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+
+        {% for category, message in messages %}
+
+            <div class="{{ category }}-message">
+
+                {{ message }}
+
+            </div>
+
+        {% endfor %}
+
+    {% endwith %}
+
+
+    <!-- Shopping Cart -->
+
+    <section class="cart-section">
+
+        <h1>My Shopping Cart</h1>
+
+        {% if cart_items %}
+
+        <div class="cart-layout">
+
+            <!-- Cart Products -->
+
+            <div class="cart-items">
+
+                {% for item in cart_items %}
+
+                <div class="cart-item">
+
+                    <!-- Product Image -->
+
+                    <div class="cart-image">
+
+                        <img src="{{ url_for(
+                            'static',
+                            filename='nimages/' + item.image
+                        ) }}"
+                        alt="{{ item.name }}">
+
+                    </div>
+
+                    <!-- Product Details -->
+
+                    <div class="cart-details">
+
+                        <h2>{{ item.name }}</h2>
+
+                        <p>{{ item.description }}</p>
+
+                        <h3 class="cart-price">
+
+                            ₹{{ "%.2f"|format(item.price) }}
+
+                        </h3>
+
+                        <p>
+
+                            Available Stock: {{ item.stock }}
+
+                        </p>
+
+
+                        <!-- Secure Update Quantity Form -->
+
+                        <form action="{{ url_for(
+                            'update_cart',
+                            cart_id=item.cart_id
+                        ) }}"
+                        method="POST"
+                        class="quantity-form">
+
+                            <!-- CSRF Security Token -->
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <label for="quantity-{{ item.cart_id }}">
+
+                                Quantity:
+
+                            </label>
+
+                            <input type="number"
+                                   id="quantity-{{ item.cart_id }}"
+                                   name="quantity"
+                                   value="{{ item.quantity }}"
+                                   min="1"
+                                   max="{{ item.stock }}"
+                                   required>
+
+                            <button type="submit"
+                                    class="update-btn">
+
+                                Update
+
+                            </button>
+
+                        </form>
+
+
+                        <!-- Product Subtotal -->
+
+                        <p class="cart-subtotal">
+
+                            <strong>
+
+                                Subtotal:
+                                ₹{{ "%.2f"|format(item.subtotal) }}
+
+                            </strong>
+
+                        </p>
+
+
+                        <!-- Stock Availability Warning -->
+
+                        {% if item.quantity > item.stock %}
+
+                            <p class="error-message">
+
+                                Please reduce the quantity or
+                                remove this product.
+
+                            </p>
+
+                        {% endif %}
+
+
+                        <!-- Secure Remove Product Form -->
+
+                        <form action="{{ url_for(
+                            'remove_from_cart',
+                            cart_id=item.cart_id
+                        ) }}"
+                        method="POST">
+
+                            <!-- CSRF Security Token -->
+
+                            <input type="hidden"
+                                   name="csrf_token"
+                                   value="{{ csrf_token() }}">
+
+                            <button type="submit"
+                                    class="remove-btn">
+
+                                Remove Product
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Order Summary -->
+
+            <div class="order-summary">
+
+                <h2>Order Summary</h2>
+
+                <!-- Total Items -->
+
+                <div class="summary-row">
+
+                    <span>Total Items</span>
+
+                    <span>
+
+                        {{ cart_items|sum(attribute='quantity') }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Subtotal -->
+
+                <div class="summary-row">
+
+                    <span>Subtotal</span>
+
+                    <span>
+
+                        ₹{{ "%.2f"|format(total) }}
+
+                    </span>
+
+                </div>
+
+
+                <!-- Delivery Charges -->
+
+                <div class="summary-row">
+
+                    <span>Delivery Charges</span>
+
+                    <span>FREE</span>
+
+                </div>
+
+                <hr>
+
+
+                <!-- Total Amount -->
+
+                <div class="summary-row total-row">
+
+                    <strong>Total Amount</strong>
+
+                    <strong>
+
+                        ₹{{ "%.2f"|format(total) }}
+
+                    </strong>
+
+                </div>
+
+
+                <!-- Checkout Button -->
+
+                <form action="{{ url_for('checkout') }}"
+                      method="GET">
+
+                    <button type="submit"
+                            class="checkout-btn">
+
+                        Proceed to Checkout
+
+                    </button>
+
+                </form>
+
+
+                <!-- Continue Shopping -->
+
+                <a href="{{ url_for('home') }}#products"
+                   class="continue-shopping">
+
+                    Continue Shopping
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+
+        <!-- Empty Shopping Cart -->
+
+        <div class="empty-cart">
+
+            <h1>🛒</h1>
+
+            <h2>Your Cart is Empty</h2>
+
+            <p>
+
+                Looks like you haven't added
+                any products to your cart yet.
+
+            </p>
+
+            <a href="{{ url_for('home') }}#products"
+               class="shop-btn">
+
+                Start Shopping
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- Footer -->
+
+    <footer>
+
+        <h3>ShopSphere</h3>
+
+        <p>Your everyday shopping destination.</p>
+
+        <p>© 2026 ShopSphere. All rights reserved.</p>
+
+    </footer>
+
+</body>
+
+</html>
